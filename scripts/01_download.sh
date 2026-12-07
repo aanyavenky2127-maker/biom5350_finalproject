@@ -62,7 +62,39 @@ download "$GENCODE_URL" "$RAW/$(basename "$GENCODE_URL")"
 # DepMap publishes an index of all files with a download URL and md5 checksum.
 # We look up each file for the pinned release, download it, and check the md5.
 echo "== DepMap ($DEPMAP_RELEASE)"
-download "$DEPMAP_INDEX_URL" "$RAW/depmap_file_index.csv"
+INDEX="$RAW/depmap_file_index.csv"
+is_index () { head -1 "$1" 2>/dev/null | grep -q '^release,'; }   # real index starts with this header
+
+# depmap.org sits behind a "verify you are human" browser check (Cloudflare), so
+# a script often receives that web page instead of the index. Throw such a page away.
+if [[ -f "$INDEX" ]] && ! is_index "$INDEX"; then rm "$INDEX"; fi
+if [[ ! -f "$INDEX" ]]; then
+  curl -sL --retry 2 -o "$INDEX.part" "$DEPMAP_INDEX_URL" || true
+  if is_index "$INDEX.part"; then mv "$INDEX.part" "$INDEX"; else rm -f "$INDEX.part"; fi
+fi
+
+if [[ ! -f "$INDEX" ]]; then
+  # No index: fine if the user already placed the four files by hand, otherwise explain.
+  missing=0; for f in "${DEPMAP_FILES[@]}"; do [[ -s "$RAW/$f" ]] || missing=1; done
+  if [[ $missing -eq 0 ]]; then
+    echo "  [warn] DepMap files present but no index -> md5 check skipped"
+    echo "Done. Files in $RAW:"; ls -lh "$RAW"; exit 0
+  fi
+  cat >&2 <<EOF
+
+ERROR: depmap.org blocked the automated download with a browser check.
+Do this once, by hand:
+  1. In a web browser, open  $DEPMAP_INDEX_URL
+     (complete the check if one appears). It downloads a CSV of ~600 KB.
+  2. Upload that CSV to  $RAW/  and name it  depmap_file_index.csv
+  3. Re-run:  bash scripts/01_download.sh
+     (the large DepMap files then download directly from Google storage)
+Or download ${DEPMAP_FILES[*]}
+for '$DEPMAP_RELEASE' from https://depmap.org/portal/data_page/ into $RAW/.
+EOF
+  exit 1
+fi
+
 for f in "${DEPMAP_FILES[@]}"; do
   # Index columns: release,release_date,filename,url,md5_hash.
   # The URL may contain commas in theory, so take url = fields 4..NF-1, md5 = last field.

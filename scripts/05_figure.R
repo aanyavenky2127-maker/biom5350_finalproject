@@ -15,7 +15,9 @@
 suppressPackageStartupMessages({ library(tidyverse); library(ggrepel); library(patchwork) })
 
 FDR_CUTOFF <- 0.10
-N_TOP_LABELS <- 8   # label this many top bound genes besides the controls
+N_TOP_LABELS <- 10  # label this many top bound genes besides the controls
+Y_CAP <- 15         # -log10 values above this are drawn at the cap (as triangles) so the
+                    # very strong controls do not squash every other gene against the x-axis
 dir.create("results/figures", showWarnings = FALSE, recursive = TRUE)
 
 gene_diff <- read_csv("results/tables/gene_level_differences.csv", show_col_types = FALSE)
@@ -47,16 +49,18 @@ pA <- gene_diff %>%
 vol <- per_gene %>% filter(p53_bound | is_control) %>%
   mutate(padj = coalesce(fdr, p.value),     # controls that are not bound have no FDR; use p
          sig = !is.na(fdr) & fdr < FDR_CUTOFF,
+         y = pmin(-log10(padj), Y_CAP), capped = -log10(padj) > Y_CAP,
          kind = case_when(is_control ~ "Positive control",
                           sig        ~ sprintf("p53-bound, FDR < %.2f", FDR_CUTOFF),
                           TRUE       ~ "p53-bound, n.s."))
 top <- vol %>% filter(sig, !is_control) %>% arrange(fdr) %>% head(N_TOP_LABELS)
 labs_df <- bind_rows(filter(vol, is_control), top)
 
-pB <- ggplot(vol, aes(estimate, -log10(padj))) +
+pB <- ggplot(vol, aes(estimate, y)) +
   geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40") +
   geom_hline(yintercept = -log10(FDR_CUTOFF), linetype = "dotted", colour = "grey40") +
-  geom_point(aes(colour = kind), size = 1.6, alpha = 0.8) +
+  geom_point(aes(colour = kind, shape = capped), size = 1.8, alpha = 0.8) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 17), guide = "none") +
   geom_text_repel(data = labs_df, aes(label = gene), size = 2.8, max.overlaps = 30,
                   min.segment.length = 0, seed = 1) +
   scale_colour_manual(values = c("Positive control" = "#2471A3",
@@ -65,7 +69,7 @@ pB <- ggplot(vol, aes(estimate, -log10(padj))) +
   labs(title = "B  Each p53-bound gene (effect ~ TP53 status + lineage)",
        subtitle = "Right: knockout helps TP53-WT cells grow  |  Left: more essential in TP53-WT",
        x = "TP53-WT minus TP53-mutant gene effect (lineage-adjusted)",
-       y = "-log10(FDR)  (controls: -log10 p)") +
+       y = sprintf("-log10(FDR)  (controls: -log10 p)\ntriangles: > %d, drawn at %d", Y_CAP, Y_CAP)) +
   theme(legend.position = "bottom")
 
 fig <- pA + pB + plot_layout(widths = c(1, 1.6))

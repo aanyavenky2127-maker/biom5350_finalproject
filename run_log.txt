@@ -1,0 +1,141 @@
+== ChIP-Atlas p53 peaks (hg38, q < 1e-10)
+  [skip] data/raw/SRX2060919.10.bed already exists
+  [skip] data/raw/SRX2060922.10.bed already exists
+  [skip] data/raw/SRX2060925.10.bed already exists
+== GENCODE v44 basic annotation
+  [skip] data/raw/gencode.v44.basic.annotation.gtf.gz already exists
+== DepMap (DepMap Public 26Q3)
+  [skip] data/raw/CRISPRGeneEffect.csv already exists
+  [ok  ] md5 verified for CRISPRGeneEffect.csv
+  [skip] data/raw/Model.csv already exists
+  [ok  ] md5 verified for Model.csv
+  [skip] data/raw/OmicsSomaticMutations.csv already exists
+  [ok  ] md5 verified for OmicsSomaticMutations.csv
+  [skip] data/raw/CRISPRInferredCommonEssentials.csv already exists
+  [ok  ] md5 verified for CRISPRInferredCommonEssentials.csv
+Done. Files in data/raw:
+total 1.1G
+-rw-r--r-- 1 user user 475M Dec  7 06:08 CRISPRGeneEffect.csv
+-rw-r--r-- 1 user user  31K Dec  7 06:08 CRISPRInferredCommonEssentials.csv
+-rw-r--r-- 1 user user 772K Dec  7 06:08 Model.csv
+-rw-r--r-- 1 user user 613M Dec  7 06:08 OmicsSomaticMutations.csv
+-rw-r--r-- 1 user user 407K Dec  7 05:50 SRX2060919.10.bed
+-rw-r--r-- 1 user user 1.5M Dec  7 05:50 SRX2060922.10.bed
+-rw-r--r-- 1 user user 786K Dec  7 05:50 SRX2060925.10.bed
+-rw-rw-r-- 1 user user 597K Dec  7 06:07 depmap_file_index.csv
+-rw-r--r-- 1 user user 1.5K Dec  7 06:08 download_log.tsv
+-rw-r--r-- 1 user user  29M Dec  7 05:52 gencode.v44.basic.annotation.gtf.gz
+== Building TSS file
+  protein-coding genes: 20007
+cell_line	sample	n_peaks	n_bound_genes
+HCT116	SRX2060919	4882	327
+MCF7	SRX2060922	17845	1679
+SJSA	SRX2060925	9415	601
+== p53-bound genes (bound in >= 2 of 3 lines): 540
+== Known p53 targets present? (expect most of these)
+  CDKN1A: yes
+  MDM2: yes
+  BBC3: yes
+  ZMAT3: yes
+  RRM2B: yes
+  SESN1: no
+  TP53I3: yes
+  GADD45A: yes
+CRISPR-screened cell lines: 1361 
+Warning message:
+One or more parsing issues, call `problems()` on your data frame for details,
+e.g.:
+  dat <- vroom(...)
+  problems(dat) 
+
+TP53 status of screened lines:
+
+Mutant     WT   <NA> 
+   902    451      8 
+
+Spot check (expected WT: HCT116 MCF7 A549 U2OS SJSA-1; mutant: SW480 MDA-MB-231 HT-29):
+# A tibble: 7 × 5
+  CellLineName ModelID    tp53   tp53_variants max_AF
+  <chr>        <chr>      <chr>  <chr>          <dbl>
+1 SJSA-1       ACH-000748 WT     <NA>          NA    
+2 HCT 116      ACH-000971 WT     <NA>          NA    
+3 HT-29        ACH-000552 Mutant p.R273H        0.948
+4 MDA-MB-231   ACH-000768 Mutant p.R280K        0.976
+5 MCF-7        ACH-000019 WT     <NA>          NA    
+6 A549         ACH-000681 WT     <NA>          NA    
+7 U-2 OS       ACH-000364 WT     <NA>          NA    
+
+Saved data/processed/tp53_status.csv and results/tables/tp53_status_by_lineage.csv
+Reading CRISPR gene effect matrix (a few hundred MB, takes ~1 min)...
+Gene effect matrix: 1361 cell lines x 18434 genes
+Lineages used: 22 | lines: 431 WT, 879 mutant
+Genes tested: 16000 of which p53-bound: 423 
+
+Test 1 (p53-bound vs unbound genes):
+# A tibble: 2 × 9
+  measure          n_bound n_unbound median_bound median_unbound  HL_shift
+  <chr>              <int>     <int>        <dbl>          <dbl>     <dbl>
+1 diff_lineage_adj     423     15577     0.000204       0.000573 -0.000828
+2 diff_unadjusted      423     15577    -0.00128        0.000508 -0.00145 
+    ci_low  ci_high wilcox_p
+     <dbl>    <dbl>    <dbl>
+1 -0.00241 0.000740   0.299 
+2 -0.00304 0.000183   0.0784
+
+Median lineage-adjusted difference by number of cell lines bound (0-3):
+# A tibble: 4 × 3
+  n_lines_bound n_genes median_diff
+          <dbl>   <int>       <dbl>
+1             0   14671    0.000612
+2             1     906    0.000106
+3             2     192    0.000135
+4             3     231    0.000307
+
+Test 2: bound genes with FDR < 0.1 :
+# A tibble: 52 × 4
+   gene    estimate  p.value      fdr
+   <chr>      <dbl>    <dbl>    <dbl>
+ 1 PPM1D    -0.348  8.16e-83 3.45e-80
+ 2 CDKN1A    0.236  1.39e-45 2.94e-43
+ 3 CCNG1    -0.0577 2.73e-10 3.85e- 8
+ 4 GTF3C6    0.0957 1.48e- 9 1.57e- 7
+ 5 CEP120   -0.0734 1.09e- 8 9.23e- 7
+ 6 RPS27L   -0.0581 4.38e- 8 3.09e- 6
+ 7 CENPU    -0.0668 5.06e- 7 3.06e- 5
+ 8 EIF4H    -0.0579 2.60e- 6 1.38e- 4
+ 9 URGCP    -0.0328 5.39e- 6 2.53e- 4
+10 ZNF337   -0.0330 7.49e- 6 3.17e- 4
+11 CSF1      0.0428 1.02e- 5 3.94e- 4
+12 PHLDA3    0.0474 1.30e- 5 4.01e- 4
+13 PTP4A1   -0.0571 1.30e- 5 4.01e- 4
+14 ZNF674   -0.0486 1.33e- 5 4.01e- 4
+15 ZMAT3     0.0407 1.84e- 5 5.20e- 4
+16 E2F7      0.0493 2.10e- 5 5.56e- 4
+17 PALB2    -0.0597 7.29e- 5 1.71e- 3
+18 EDN2      0.0330 7.29e- 5 1.71e- 3
+19 APAF1    -0.0342 9.95e- 5 2.22e- 3
+20 SLC30A1   0.0457 1.06e- 4 2.23e- 3
+21 H3-3B    -0.0422 1.42e- 4 2.87e- 3
+22 HRCT1     0.0270 2.40e- 4 4.62e- 3
+23 INTS12   -0.0663 7.31e- 4 1.32e- 2
+24 RNF19B    0.0257 7.48e- 4 1.32e- 2
+25 UTP14C    0.0262 8.28e- 4 1.40e- 2
+26 PGF       0.0272 8.97e- 4 1.46e- 2
+27 UBB      -0.0423 1.14e- 3 1.72e- 2
+28 DSTN     -0.0404 1.17e- 3 1.72e- 2
+29 AK3       0.0291 1.19e- 3 1.72e- 2
+30 ICAM4     0.0289 1.22e- 3 1.72e- 2
+# ℹ 22 more rows
+
+Positive controls (expected sign, observed estimate, p):
+# A tibble: 6 × 6
+  gene   expected estimate   p.value as_expected p53_bound
+  <chr>  <chr>       <dbl>     <dbl> <lgl>       <lgl>    
+1 TP53   positive   0.646  8.01e-101 TRUE        FALSE    
+2 CDKN1A positive   0.236  1.39e- 45 TRUE        TRUE     
+3 ZMAT3  positive   0.0407 1.84e-  5 TRUE        TRUE     
+4 MDM2   negative  -0.779  1.48e-146 TRUE        TRUE     
+5 PPM1D  negative  -0.348  8.16e- 83 TRUE        TRUE     
+6 USP7   negative  -0.429  6.49e- 48 TRUE        FALSE    
+Saved results/figures/figure1.png and .pdf
+Pipeline finished. See results/figures/figure1.png and results/tables/.

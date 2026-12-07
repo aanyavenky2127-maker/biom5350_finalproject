@@ -44,8 +44,10 @@ model <- read_csv(file.path(raw, "Model.csv"), show_col_types = FALSE)
 need_cols(model, c("ModelID", "CellLineName", "OncotreeLineage"), "Model.csv")
 
 # ---- 3. TP53 mutations ------------------------------------------------------
+# Read every column as text: avoids type-guessing warnings in this very wide file.
+# (Flags are converted with as_flag(), allele fractions with as.numeric() below.)
 mut <- read_csv(file.path(raw, "OmicsSomaticMutations.csv"), show_col_types = FALSE,
-                guess_max = 100000)
+                col_types = cols(.default = col_character()), name_repair = "unique_quiet")
 need_cols(mut, c("ModelID", "HugoSymbol", "LikelyLoF", "Hotspot"), "OmicsSomaticMutations.csv")
 # Some releases list several sequencing runs per model; keep the default one if flagged.
 if ("IsDefaultEntryForModel" %in% names(mut)) mut <- filter(mut, as_flag(IsDefaultEntryForModel))
@@ -80,9 +82,12 @@ cat("\nTP53 status of screened lines:\n"); print(table(status$tp53, useNA = "ifa
 # Expected: HCT116, MCF7, A549, U2OS = WT; SW480, MDA-MB-231, HT-29 = mutant.
 # SJSA-1 is TP53-WT in the literature, but DepMap has reported a low-allele-
 # fraction R273H call for it; check max_AF here and mention it in the write-up.
-check <- c("HCT116", "MCF7", "A549", "U2OS", "SJSA-1", "SW480", "MDA-MB-231", "HT-29")
+# DepMap writes names with spaces/dashes ("HCT 116"), so compare names with
+# everything except letters and digits removed ("HCT116").
+squash <- function(x) toupper(gsub("[^A-Za-z0-9]", "", x))
+check <- c("HCT116", "MCF7", "A549", "U2OS", "SJSA1", "SW480", "MDAMB231", "HT29")
 cat("\nSpot check (expected WT: HCT116 MCF7 A549 U2OS SJSA-1; mutant: SW480 MDA-MB-231 HT-29):\n")
-print(status %>% filter(CellLineName %in% check) %>%
+print(status %>% filter(squash(CellLineName) %in% check) %>%
         select(CellLineName, ModelID, tp53, tp53_variants, max_AF), n = Inf)
 
 # ---- 6. Save --------------------------------------------------------------------
