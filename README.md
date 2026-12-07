@@ -24,6 +24,16 @@ If p53 restrains growth through the genes it binds, knocking those genes out sho
 | Gene annotation | [GENCODE v44 basic](https://www.gencodegenes.org/human/release_44.html) (hg38) | Protein-coding gene TSSs |
 | CRISPR gene effect, cell line metadata, mutations, common essentials | [DepMap Public 26Q3](https://depmap.org/portal/data_page/) | `CRISPRGeneEffect.csv`, `Model.csv`, `OmicsSomaticMutations.csv`, `CRISPRInferredCommonEssentials.csv` |
 
+**One manual step for DepMap:** depmap.org puts a "verify you are human" browser check in front of its file index, so a script usually cannot fetch it. If 01_download.sh stops and says so:
+
+1. Open https://depmap.org/portal/api/download/files in a web browser and complete the check if one appears. A CSV of about 600 KB downloads.
+
+2. Upload it to data/raw/ and rename it depmap_file_index.csv.
+
+3. Re-run bash run_all.sh. The large DepMap files then download directly from Google Cloud Storage, and their md5 checksums are verified.
+
+**NOTE: The download links in that index expire after a few weeks, so fetch a fresh index whenever you re-run.**
+
 ## How to run
 
 **Requirements**
@@ -32,8 +42,8 @@ If p53 restrains growth through the genes it binds, knocking those genes out sho
 - R (4.3 used) with the packages tidyverse, broom, ggrepel and patchwork
 
 ```bash
-git clone https://github.com/<your-username>/p53-depmap.git
-cd p53-depmap
+git clone https://github.com/aanyavenky2127-maker/biom5350_finalproject.git
+cd biom5350_finalproject
 bash run_all.sh            # runs scripts 01 -> 05 in order (~10 min, mostly downloading)
 ```
 
@@ -68,7 +78,7 @@ All tunable choices (peak threshold, window, 2-of-3 rule, minimum lines per line
 ## Repository layout
 
 ```
-p53-depmap/
+biom5350_finalproject/
 ├── README.md
 ├── run_all.sh                  # runs the whole pipeline
 ├── scripts/
