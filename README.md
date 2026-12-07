@@ -1,4 +1,4 @@
-# Do p53-bound genes restrain growth only when p53 works? (BIOM/CIS/MTR 5350 final project)
+# Do p53-bound genes restrain growth only when p53 is active? (BIOM 5350 final project)
 
 ## Question
 
@@ -6,7 +6,7 @@ After the drug Nutlin switches p53 on, p53 binds near hundreds of genes. **Are t
 
 The project combines two data types:
 
-1. **p53 ChIP-seq peaks** from Nutlin-treated HCT116, MCF7 and SJSA cells. These tell us which genes p53 binds.
+1. **p53 ChIP-seq peaks** from Nutlin-treated HCT116, MCF7 and SJSA cells. These tell us which genes p53 binds to.
 2. **DepMap CRISPR knockout screens** in about 1,000 cancer cell lines. These tell us how each gene's knockout changes growth.
 
 **Reading the CRISPR gene effect (Chronos score):**
@@ -23,15 +23,6 @@ If p53 restrains growth through the genes it binds, knocking those genes out sho
 | p53 ChIP-seq peaks, Nutlin 10 µM, 12 h | [ChIP-Atlas](https://chip-atlas.org) reprocessing of GEO [GSE86164](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE86164) (Andrysik et al. 2017) | SRX2060919 (HCT116), SRX2060922 (MCF7), SRX2060925 (SJSA). hg38, MACS2, q < 1e-10. GEO itself provides only hg19 bigWig signal, so ChIP-Atlas peaks avoid re-processing. |
 | Gene annotation | [GENCODE v44 basic](https://www.gencodegenes.org/human/release_44.html) (hg38) | Protein-coding gene TSSs |
 | CRISPR gene effect, cell line metadata, mutations, common essentials | [DepMap Public 26Q3](https://depmap.org/portal/data_page/) | `CRISPRGeneEffect.csv`, `Model.csv`, `OmicsSomaticMutations.csv`, `CRISPRInferredCommonEssentials.csv` |
-
-`scripts/01_download.sh` downloads all of these. It checks the DepMap md5 checksums and writes `data/raw/download_log.tsv`. The download is about 1.1 GB. Data files are not stored in git.
-
-**One manual step for DepMap.** depmap.org puts a "verify you are human" browser check in front of its file index, so a script usually cannot fetch it. If `01_download.sh` stops and says so:
-1. Open <https://depmap.org/portal/api/download/files> in a web browser and complete the check if one appears. A CSV of about 600 KB downloads.
-2. Upload it to `data/raw/` and rename it `depmap_file_index.csv`.
-3. Re-run `bash run_all.sh`. The large DepMap files then download directly from Google Cloud Storage, and their md5 checksums are verified.
-
-The download links in that index expire after a few weeks, so fetch a fresh index whenever you re-run.
 
 ## How to run
 
@@ -55,8 +46,6 @@ Or step by step, from the repository root:
 | 3 | `Rscript scripts/03_tp53_status.R` | Label each screened cell line TP53-WT or mutant | `data/processed/tp53_status.csv` |
 | 4 | `Rscript scripts/04_analysis.R` | Test 1: bound vs unbound genes (Wilcoxon). Test 2: per-gene linear models with FDR. Positive controls. | `results/tables/*.csv` |
 | 5 | `Rscript scripts/05_figure.R` | Figure 1 (display item) | `results/figures/figure1.png`, `.pdf` |
-
-**Quick check without downloading:** `bash tests/run_toy_test.sh` runs steps 2–5 on a small fake dataset in a temporary folder. It only confirms that the code runs; the toy results mean nothing biologically.
 
 ## Methods in brief
 
