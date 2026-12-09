@@ -9,7 +9,10 @@
   [ok  ] md5 verified for CRISPRGeneEffect.csv
   [skip] data/raw/Model.csv already exists
   [ok  ] md5 verified for Model.csv
-  [skip] data/raw/OmicsSomaticMutations.csv already exists
+  [get ] data/raw/OmicsSomaticMutations.csv
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0 16 612.2M  16 101.7M   0      0 101.7M      0   00:06           00:06 101.7M 23 612.2M  23 144.0M   0      0 71.32M      0   00:08   00:02   00:06 71.36M 48 612.2M  48 299.3M   0      0 99.12M      0   00:06   00:03   00:03 99.15M 78 612.2M  78 477.8M   0      0 118.9M      0   00:05   00:04   00:01 118.9M100 612.2M 100 612.2M   0      0 128.1M      0   00:04   00:04         118.9M100 612.2M 100 612.2M   0      0 128.1M      0   00:04   00:04         118.9M100 612.2M 100 612.2M   0      0 128.1M      0   00:04   00:04         118.9M
   [ok  ] md5 verified for OmicsSomaticMutations.csv
   [skip] data/raw/CRISPRInferredCommonEssentials.csv already exists
   [ok  ] md5 verified for CRISPRInferredCommonEssentials.csv
@@ -18,12 +21,12 @@ total 1.1G
 -rw-r--r-- 1 user user 475M Dec  7 06:08 CRISPRGeneEffect.csv
 -rw-r--r-- 1 user user  31K Dec  7 06:08 CRISPRInferredCommonEssentials.csv
 -rw-r--r-- 1 user user 772K Dec  7 06:08 Model.csv
--rw-r--r-- 1 user user 613M Dec  7 06:08 OmicsSomaticMutations.csv
+-rw-r--r-- 1 user user 613M Dec  9 21:45 OmicsSomaticMutations.csv
 -rw-r--r-- 1 user user 407K Dec  7 05:50 SRX2060919.10.bed
 -rw-r--r-- 1 user user 1.5M Dec  7 05:50 SRX2060922.10.bed
 -rw-r--r-- 1 user user 786K Dec  7 05:50 SRX2060925.10.bed
 -rw-rw-r-- 1 user user 597K Dec  7 06:07 depmap_file_index.csv
--rw-r--r-- 1 user user 1.5K Dec  7 06:08 download_log.tsv
+-rw-r--r-- 1 user user 1.7K Dec  9 21:45 download_log.tsv
 -rw-r--r-- 1 user user  29M Dec  7 05:52 gencode.v44.basic.annotation.gtf.gz
 == Building TSS file
   protein-coding genes: 20007

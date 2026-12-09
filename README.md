@@ -39,7 +39,7 @@ If p53 restrains growth through the genes it binds, knocking those genes out sho
 **Requirements**
 - bash and curl
 - bedtools (v2.31.1 used)
-- R (4.3 used) with the packages tidyverse, broom, ggrepel and patchwork
+- R (4.5.2 used) with the packages tidyverse, broom, ggrepel and patchwork
 
 ```bash
 git clone https://github.com/aanyavenky2127-maker/biom5350_finalproject.git
