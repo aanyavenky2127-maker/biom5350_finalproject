@@ -1,6 +1,6 @@
 # Implementation plan
 
-This plan was developed with Claude (Anthropic). This file records what was planned, what changed and why, and decisions taken.
+This plan was developed with Claude (Anthropic). This file records what was planned, what changed and why, and decisions taken. The original AI history is 50+ pages long, so I asked Claude to consolidate it keeping all the important decisions asked and made. Thank you for your understanding!
 
 ## 1\. Choosing the project
 
