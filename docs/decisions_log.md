@@ -43,8 +43,8 @@ The ChIP-seq has one sample per condition and no replicates. Agreement across ce
 - **Mutant:** LikelyLoF or Hotspot.
 - **WT:** sequenced, with no TP53 mutation.
 - **Ambiguous lines are excluded** because a missense mutation of unknown effect could be either.
-- **Check:** spot-check known lines (HCT116, MCF7, and A549 should be WT; SW480 and MDA-MB-231 should be mutant).
-- **SJSA-1:** WT in the literature, but DepMap has reported a low-allele-fraction R273H call. Note how it was classified, including its AF.
+- **Check:** spot-check known lines (HCT116, MCF7, and A549 should be WT; HT-29 and MDA-MB-231 should be mutant).
+- **SJSA-1:** WT in the literature, but DepMap has reported a low-allele-fraction R273H call. Note how it was classified, including its AF. WT in 26Q3, no TP53 call.
 
 **My reasoning:** The mutation breaks the protein. Both Hotspot and LikelyLoF inactivate p53. Calling harmless missense variants as mutant could put working p53 lines in the wrong group, so it is better not to include them.
 
@@ -52,7 +52,7 @@ The ChIP-seq has one sample per condition and no replicates. Agreement across ce
 
 TP53 mutation frequency varies by cancer type, and so do gene effects. Comparing WT and mutant lines within the same lineage stops lineage differences from looking like TP53 effects. Only lineages with at least 3 lines in each group are used.
 
-**My reasoning:** Simple comparison of WT and mutant p53 genes rarely covers cancer types. Comparing lineages works here.
+**My reasoning:** Simple comparison of WT and mutant p53 genes rarely covers the cell lines within the cancer types. Comparing lineages works here.
 
 ## <span style='font-size:large'>7\. Common-essential genes excluded</span>
 
